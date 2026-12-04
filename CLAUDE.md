@@ -22,5 +22,5 @@ npm run preview # Preview built assets
 - **Timing model:** 1 tick = 1/64th note. The default grid shows 16th notes
   (every 4 ticks).
 - **URL length:** export uses minified keys (`b`=bpm, `t`=tracks, …) to keep
-  the URL short; warn if it exceeds 2000 chars .
+  the URL short; warn if it exceeds 2000 chars.
 - `base` in `vite.config.ts` is `/` (served at its own subdomain).
