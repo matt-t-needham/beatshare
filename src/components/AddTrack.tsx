@@ -37,17 +37,17 @@ export function AddTrack({ onAdd, trackCount, installedPacks }: AddTrackProps) {
   };
 
   return (
-    <div className="px-2 py-1 flex gap-2 relative">
+    <div className="px-2 py-1 flex flex-wrap gap-2 relative">
       <button
         onClick={addSynth}
-        className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 text-sm rounded cursor-pointer border border-zinc-700"
+        className="bix-button ghost"
       >
         + Add Synth Track
       </button>
       <button
         onClick={addSampleTrack}
         disabled={!samplePack}
-        className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 text-sm rounded cursor-pointer border border-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="bix-button ghost"
       >
         + Add Sample Track
       </button>
@@ -55,7 +55,7 @@ export function AddTrack({ onAdd, trackCount, installedPacks }: AddTrackProps) {
         <button
           onClick={addDrumMachine}
           disabled={!drumPack}
-          className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 text-sm rounded cursor-pointer border border-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="bix-button ghost"
         >
           + Add Drum Machine
         </button>

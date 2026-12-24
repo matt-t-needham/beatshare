@@ -217,7 +217,7 @@ function App() {
   }, [store]);
 
   return (
-    <div className="h-screen flex flex-col bg-zinc-950 text-white">
+    <div className="h-dvh flex flex-col bg-zinc-950 text-white">
       <Header
         store={store}
         playing={playing}
@@ -276,14 +276,14 @@ function App() {
       {/* Missing samples dialog */}
       {missingDialog && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" onClick={() => setMissingDialog(null)}>
-          <div className="bg-zinc-900 border border-zinc-700 rounded-lg p-5 max-w-md w-full mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-white mb-3">Missing Samples</h3>
+          <div className="bix-panel max-w-md w-full mx-4" role="dialog" aria-label="Missing Samples" onClick={e => e.stopPropagation()}>
+            <h3 className="bix-title bs-dialog-title">Missing Samples</h3>
             <p className="text-sm text-zinc-300 mb-3">
               This shared song uses {missingDialog.length} sample{missingDialog.length > 1 ? 's' : ''} not installed locally. Download them from GitHub?
             </p>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setMissingDialog(null)} className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-sm rounded cursor-pointer">Skip</button>
-              <button onClick={handleFetchMissing} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-zinc-950 text-sm rounded cursor-pointer">Download</button>
+              <button onClick={() => setMissingDialog(null)} className="bix-button ghost">Skip</button>
+              <button onClick={handleFetchMissing} className="bix-button">Download</button>
             </div>
           </div>
         </div>
@@ -291,7 +291,7 @@ function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-800 text-white px-4 py-2 rounded-lg shadow-lg text-sm border border-zinc-600 z-50">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-800 text-white px-4 py-2 rounded-lg text-sm border border-zinc-600 z-50">
           {toast}
         </div>
       )}
