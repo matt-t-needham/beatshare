@@ -75,198 +75,182 @@ export function Header({ store, playing, onPlay, onStop, onShare, onSaveFile, on
   };
 
   return (
-    <div className="flex items-center gap-4 px-4 py-3 border-b border-zinc-700 bg-zinc-900">
-      {/* Song name */}
-      {editingName ? (
-        <input
-          className="bg-zinc-800 text-white text-lg font-semibold px-2 py-1 rounded border border-zinc-600 outline-none focus:border-purple-500 w-48"
-          value={nameInput}
-          onChange={e => setNameInput(e.target.value)}
-          onBlur={commitName}
-          onKeyDown={e => { if (e.key === 'Enter') commitName(); if (e.key === 'Escape') setEditingName(false); }}
-          autoFocus
-        />
-      ) : (
-        <Tooltip text="Click to rename">
+    <header className="bs-head">
+      <div className="bix-head">
+        <nav className="bix-site" aria-label="Breadcrumb">
+          <a href="https://bix.computer/">bix.computer</a><span className="sep">/</span>
+          <span aria-current="page">beatshare</span>
+        </nav>
+        <div className="bix-actions bs-file">
+          <Tooltip text="Copy a shareable link to clipboard">
+            <button className="bix-button ghost" onClick={onShare}>Share</button>
+          </Tooltip>
+          <Tooltip text="Save song as a .beatshare file">
+            <button className="bix-button ghost" onClick={onSaveFile}>Save</button>
+          </Tooltip>
+          <Tooltip text="Open a .beatshare file">
+            <button className="bix-button ghost" onClick={() => fileInputRef.current?.click()}>Open</button>
+          </Tooltip>
+          <Tooltip text="Download song as a MIDI file">
+            <button className="bix-button ghost" onClick={onExportMidi}>Export MIDI</button>
+          </Tooltip>
+        </div>
+      </div>
+      <div className="bs-toolbar">
+        {/* Song name */}
+        {editingName ? (
+          <input
+            className="bix-input bs-name"
+            aria-label="Song name"
+            value={nameInput}
+            onChange={e => setNameInput(e.target.value)}
+            onBlur={commitName}
+            onKeyDown={e => { if (e.key === 'Enter') commitName(); if (e.key === 'Escape') setEditingName(false); }}
+            autoFocus
+          />
+        ) : (
+          <Tooltip text="Click to rename">
+            <h1 className="bix-title bs-title">
+              <button onClick={() => { setNameInput(song.name); setEditingName(true); }}>
+                {song.name}<i className="bix-dot">.</i>
+              </button>
+            </h1>
+          </Tooltip>
+        )}
+
+        <Tooltip text={playing ? 'Stop playback' : 'Start playback (Space)'}>
           <button
-            className="text-lg font-semibold text-white hover:text-purple-400 cursor-pointer"
-            onClick={() => { setNameInput(song.name); setEditingName(true); }}
+            onClick={playing ? onStop : onPlay}
+            className="bix-button bs-play"
           >
-            {song.name}
+            {playing ? 'Stop' : 'Play'}
           </button>
         </Tooltip>
-      )}
 
-      <Tooltip text={playing ? 'Stop playback' : 'Start playback (Space)'}>
-        <button
-          onClick={playing ? onStop : onPlay}
-          className={`px-4 py-1.5 rounded font-medium text-sm cursor-pointer ${
-            playing
-              ? 'bg-red-600 hover:bg-red-500 text-zinc-950'
-              : 'bg-green-600 hover:bg-green-500 text-zinc-950'
-          }`}
-        >
-          {playing ? 'Stop' : 'Play'}
-        </button>
-      </Tooltip>
+        <div className="bs-group">
+          <label className="bix-label">BPM</label>
+          <input
+            type="number"
+            min={40}
+            max={300}
+            value={bpmInput}
+            onChange={e => setBpmInput(e.target.value)}
+            onBlur={commitBpm}
+            onKeyDown={e => { if (e.key === 'Enter') commitBpm(); }}
+            aria-label="BPM"
+            className="bix-input bs-num"
+          />
+        </div>
 
-      <div className="flex items-center gap-2 ml-4">
-        <label className="text-zinc-400 text-sm">BPM</label>
+        <div className="bs-group">
+          <label className="bix-label">Bars</label>
+          <input
+            type="number"
+            min={1}
+            max={8}
+            value={measuresInput}
+            onChange={e => {
+              setMeasuresInput(e.target.value);
+              const n = Number(e.target.value);
+              if (Number.isInteger(n) && n >= 1) {
+                commitMeasures(e.target.value);
+              }
+            }}
+            onBlur={() => commitMeasures()}
+            onKeyDown={e => { if (e.key === 'Enter') commitMeasures(); }}
+            aria-label="Bars"
+            className="bix-input bs-num"
+          />
+          {(() => {
+            const canDoubleUp = song.tracks.some(t => t.steps.length > 0);
+            return (
+              <Tooltip text={canDoubleUp ? 'Double the bars and copy all content into the new bars' : 'Add a track with some notes first'}>
+                <button
+                  onClick={onDoubleUp}
+                  disabled={!canDoubleUp}
+                  className="bix-button ghost"
+                >
+                  Double up!
+                </button>
+              </Tooltip>
+            );
+          })()}
+        </div>
+
+        <div className="bs-group">
+          <label className="bix-label">Grid</label>
+          <Dropdown
+            value={String(resolution)}
+            onChange={v => onResolutionChange(Number(v) as GridResolution)}
+            options={RESOLUTIONS.map(r => ({ value: String(r.value), label: r.label }))}
+            triggerClassName="bix-input bs-select"
+          />
+        </div>
+
+        <div className="bs-group">
+          <label className="bix-label">Zoom</label>
+          <Dropdown
+            value={String(zoom)}
+            onChange={v => onZoomChange(Number(v))}
+            options={ZOOM_LEVELS.map(z => ({ value: String(z), label: `${Math.round(z * 100)}%` }))}
+            triggerClassName="bix-input bs-select"
+          />
+        </div>
+
+        <div className="bs-group">
+          <label className="bix-label">Key</label>
+          <Dropdown
+            value={song.key}
+            onChange={v => onKeyChange(v as MusicalKey, song.scale)}
+            options={ALL_KEYS.map(k => ({ value: k, label: k }))}
+            triggerClassName="bix-input bs-select"
+          />
+          <Dropdown
+            value={song.scale}
+            onChange={v => onKeyChange(song.key, v as ScaleType)}
+            options={ALL_SCALES.map(s => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) }))}
+            triggerClassName="bix-input bs-select"
+          />
+        </div>
+
+        <div className="bs-spacer" />
+
+        <Tooltip text="Remove all tracks">
+          <button
+            onClick={() => {
+              if (confirmClear) {
+                onClearAll();
+                setConfirmClear(false);
+              } else {
+                setConfirmClear(true);
+                setTimeout(() => setConfirmClear(false), 3000);
+              }
+            }}
+            className={confirmClear ? 'bix-button danger' : 'bix-button ghost'}
+          >
+            {confirmClear ? 'Sure?' : 'Clear'}
+          </button>
+        </Tooltip>
+
         <input
-          type="number"
-          min={40}
-          max={300}
-          value={bpmInput}
-          onChange={e => setBpmInput(e.target.value)}
-          onBlur={commitBpm}
-          onKeyDown={e => { if (e.key === 'Enter') commitBpm(); }}
-          className="bg-zinc-800 text-white w-16 px-2 py-1 rounded border border-zinc-600 text-sm text-center outline-none focus:border-purple-500"
-        />
-      </div>
-
-      <div className="flex items-center gap-2">
-        <label className="text-zinc-400 text-sm">Bars</label>
-        <input
-          type="number"
-          min={1}
-          max={8}
-          value={measuresInput}
-          onChange={e => {
-            setMeasuresInput(e.target.value);
-            const n = Number(e.target.value);
-            if (Number.isInteger(n) && n >= 1) {
-              commitMeasures(e.target.value);
+          ref={fileInputRef}
+          type="file"
+          accept=".beatshare,.json"
+          className="hidden"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              const text = await file.text();
+              const song = importFromFile(text);
+              onOpenFile(song);
+            } catch {
+              // handled by parent via toast
             }
+            e.target.value = '';
           }}
-          onBlur={() => commitMeasures()}
-          onKeyDown={e => { if (e.key === 'Enter') commitMeasures(); }}
-          className="bg-zinc-800 text-white w-14 px-2 py-1 rounded border border-zinc-600 text-sm text-center outline-none focus:border-purple-500"
-        />
-        {(() => {
-          const canDoubleUp = song.tracks.some(t => t.steps.length > 0);
-          return (
-            <Tooltip text={canDoubleUp ? 'Double the bars and copy all content into the new bars' : 'Add a track with some notes first'}>
-              <button
-                onClick={onDoubleUp}
-                disabled={!canDoubleUp}
-                className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-700 text-zinc-300 text-sm rounded cursor-pointer"
-              >
-                Double up!
-              </button>
-            </Tooltip>
-          );
-        })()}
-      </div>
-
-      <div className="flex items-center gap-2">
-        <label className="text-zinc-400 text-sm">Grid</label>
-        <Dropdown
-          value={String(resolution)}
-          onChange={v => onResolutionChange(Number(v) as GridResolution)}
-          options={RESOLUTIONS.map(r => ({ value: String(r.value), label: r.label }))}
-          triggerClassName="bg-zinc-800 text-white text-sm px-2 py-1 rounded border border-zinc-600 cursor-pointer"
         />
       </div>
-
-      <div className="flex items-center gap-2">
-        <label className="text-zinc-400 text-sm">Zoom</label>
-        <Dropdown
-          value={String(zoom)}
-          onChange={v => onZoomChange(Number(v))}
-          options={ZOOM_LEVELS.map(z => ({ value: String(z), label: `${Math.round(z * 100)}%` }))}
-          triggerClassName="bg-zinc-800 text-white text-sm px-2 py-1 rounded border border-zinc-600 cursor-pointer"
-        />
-      </div>
-
-      <div className="flex items-center gap-2">
-        <label className="text-zinc-400 text-sm">Key</label>
-        <Dropdown
-          value={song.key}
-          onChange={v => onKeyChange(v as MusicalKey, song.scale)}
-          options={ALL_KEYS.map(k => ({ value: k, label: k }))}
-          triggerClassName="bg-zinc-800 text-white text-sm px-2 py-1 rounded border border-zinc-600 cursor-pointer"
-        />
-        <Dropdown
-          value={song.scale}
-          onChange={v => onKeyChange(song.key, v as ScaleType)}
-          options={ALL_SCALES.map(s => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) }))}
-          triggerClassName="bg-zinc-800 text-white text-sm px-2 py-1 rounded border border-zinc-600 cursor-pointer"
-        />
-      </div>
-
-      <div className="flex-1" />
-
-      <Tooltip text="Remove all tracks">
-        <button
-          onClick={() => {
-            if (confirmClear) {
-              onClearAll();
-              setConfirmClear(false);
-            } else {
-              setConfirmClear(true);
-              setTimeout(() => setConfirmClear(false), 3000);
-            }
-          }}
-          className={`px-3 py-1.5 text-sm rounded font-medium cursor-pointer ${
-            confirmClear
-              ? 'bg-red-600 hover:bg-red-500 text-zinc-950'
-              : 'bg-zinc-700 hover:bg-zinc-600 text-zinc-300'
-          }`}
-        >
-          {confirmClear ? 'Sure?' : 'Clear'}
-        </button>
-      </Tooltip>
-
-      <Tooltip text="Copy a shareable link to clipboard">
-        <button
-          className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-sm rounded font-medium cursor-pointer"
-          onClick={onShare}
-        >
-          Share
-        </button>
-      </Tooltip>
-      <Tooltip text="Save song as a .beatshare file">
-        <button
-          className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-sm rounded font-medium cursor-pointer"
-          onClick={onSaveFile}
-        >
-          Save
-        </button>
-      </Tooltip>
-      <Tooltip text="Open a .beatshare file">
-        <button
-          className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-sm rounded font-medium cursor-pointer"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          Open
-        </button>
-      </Tooltip>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".beatshare,.json"
-        className="hidden"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            const text = await file.text();
-            const song = importFromFile(text);
-            onOpenFile(song);
-          } catch {
-            // handled by parent via toast
-          }
-          e.target.value = '';
-        }}
-      />
-      <Tooltip text="Download song as a MIDI file">
-        <button
-          className="px-3 py-1.5 bg-zinc-700 hover:bg-zinc-600 text-white text-sm rounded font-medium cursor-pointer"
-          onClick={onExportMidi}
-        >
-          Export MIDI
-        </button>
-      </Tooltip>
-    </div>
+    </header>
   );
 }

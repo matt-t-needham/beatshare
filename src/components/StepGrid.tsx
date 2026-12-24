@@ -167,7 +167,7 @@ export function StepGrid({
         onScroll={handleViewportScroll}
         className="flex-1 overflow-x-auto overflow-y-visible no-x-scrollbar px-2 py-2 bg-zinc-950"
       >
-        <div className="relative" style={{ minWidth: fullWidth, width: fullWidth }}>
+        <div className="relative" style={song.tracks.length ? { minWidth: fullWidth, width: fullWidth } : undefined}>
           {/* Global playhead — single soft yellow bar across all rows */}
           {currentCol !== null && song.tracks.length > 0 && (
             <div
@@ -183,13 +183,13 @@ export function StepGrid({
             />
           )}
           {song.tracks.length === 0 ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="max-w-md text-center space-y-4">
-                <h2 className="text-2xl font-bold text-white">Ready to make something dreadful?</h2>
+            <div className="py-6 px-2">
+              <div className="max-w-md space-y-4">
+                <h2 className="bix-title bs-empty-title">Ready to make something dreadful?</h2>
                 <p className="text-zinc-300 text-sm">
                   BeatShare is a browser-based music sequencer, light on options and high on speed and sharing! Chuck some things together with inbuilt synth engines and open-source samples.
                 </p>
-                <div className="text-left space-y-3 text-sm text-zinc-400">
+                <div className="space-y-3 text-sm text-zinc-400">
                   <div>
                     <span className="text-zinc-200 font-medium">Sound Packs:</span> Crack open the <span className="text-purple-400">Sound Packs</span> panel down the bottom to grab drum kits and sample packs.
                   </div>

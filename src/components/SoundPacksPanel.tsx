@@ -499,10 +499,12 @@ function Dialog({ title, children, onClose }: { title: string; children: React.R
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" onClick={onClose}>
       <div
-        className="bg-zinc-900 border border-zinc-700 rounded-lg p-5 max-w-md w-full mx-4 shadow-xl"
+        className="bix-panel max-w-md w-full mx-4"
+        role="dialog"
+        aria-label={title}
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="text-lg font-semibold text-white mb-3">{title}</h3>
+        <h3 className="bix-title bs-dialog-title">{title}</h3>
         {children}
       </div>
     </div>
